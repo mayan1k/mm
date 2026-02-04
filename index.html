@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Yashika, will you be my Valentine?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+  --bg1:#ffd6e7;
+  --bg2:#ffeef6;
+  --card:#fff6fa;
+  --yes:#ff3b7a;
+}
+.night{
+  --bg1:#2a1020;
+  --bg2:#120810;
+  --card:#1f1b1e;
+  --yes:#ff6fa3;
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100svh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle,var(--bg2),var(--bg1));
+  font-family:system-ui,sans-serif;
+  overflow:hidden;
+  transition:background .6s ease;
+}
+
+#confettiCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:999;
+}
+
+.card{
+  width:min(520px,92vw);
+  background:var(--card);
+  border-radius:28px;
+  padding:40px 26px;
+  text-align:center;
+  box-shadow:0 25px 70px rgba(0,0,0,.18);
+  position:relative;
+  z-index:2;
+}
+
+.cat-face{
+  font-size:64px;
+  margin-bottom:10px;
+  cursor:pointer;
+  user-select:none;
+}
+
+h1{
+  font-size:28px;
+  margin:10px 0 26px;
+}
+
+.buttons{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  margin-bottom:20px;
+}
+
+button{
+  padding:16px 36px;
+  border-radius:999px;
+  border:none;
+  font-size:18px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.14);
+}
+
+#yesBtn{
+  background:var(--yes);
+  color:white;
+}
+
+#noBtn{
+  position:fixed;
+  background:#e5e7eb;
+  color:#111;
+  z-index:10;
+}
+
+.hint{
+  font-size:13px;
+  opacity:.7;
+}
+
+.result{
+  display:none;
+  margin-top:22px;
+}
+
+.result h2{
+  font-size:30px;
+  margin-bottom:14px;
+}
+
+.specific{
+  margin-bottom:12px;
+}
+
+.typewriter{
+  white-space:pre-line;
+  line-height:1.5;
+}
+</style>
+</head>
+
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="card">
+  <div class="cat-face" id="catFace">😺</div>
+
+  <h1>yashu, will you be my Valentine? 💘</h1>
+
+  <div class="buttons" id="buttons">
+    <button id="yesBtn">Yes</button>
+  </div>
+
+  <p class="hint" id="hint">“No” is feeling shy today 😈</p>
+
+  <div class="result" id="result">
+    <h2 id="yayText">YAY!!! 🎉💖</h2>
+
+    <p class="specific">
+      I still smile when I think about the way you >.&lt;
+    </p>
+
+    <div class="typewriter" id="loveText"></div>
+
+    <p class="hint">📸 Screenshot this moment</p>
+  </div>
+</div>
+
+<button id="noBtn">No</button>
+
+<script>
+/* 🌙 AUTO NIGHT MODE */
+const hour=new Date().getHours();
+if(hour>=19||hour<=6){
+  document.body.classList.add("night");
+}
+
+/* CONFETTI */
+const confettiInstance=confetti.create(
+  document.getElementById("confettiCanvas"),
+  {resize:true,useWorker:true}
+);
+
+/* TYPEWRITER */
+const message=`i will always be there for you bbg
+thanks for saying yes yayayyaya
+ilysm hehehe 💕`;
+let ti=0;
+function type(){
+  if(ti<message.length){
+    loveText.textContent+=message[ti++];
+    setTimeout(type,40);
+  }
+}
+
+/* INFINITE NO BUTTON (until YES) */
+let accepted=false;
+const noTexts=[
+  "No",
+  "Hey…",
+  "You’re allowed to say yes",
+  "You’re precious, you know",
+  "Okay but I hope you feel how special you are 💗"
+];
+let ni=0;
+
+function teleportNo(){
+  if(accepted) return;
+  const b=noBtn.getBoundingClientRect();
+  const x=Math.random()*(innerWidth-b.width);
+  const y=Math.random()*(innerHeight-b.height);
+  noBtn.style.left=x+"px";
+  noBtn.style.top=y+"px";
+  noBtn.textContent=noTexts[ni++%noTexts.length];
+}
+
+document.addEventListener("mousemove",e=>{
+  if(accepted) return;
+  const b=noBtn.getBoundingClientRect();
+  if(Math.hypot(e.clientX-b.x,e.clientY-b.y)<140){
+    teleportNo();
+  }
+});
+noBtn.addEventListener("mouseenter",teleportNo);
+noBtn.addEventListener("touchstart",teleportNo);
+
+/* YES CLICK */
+yesBtn.onclick=()=>{
+  accepted=true;
+
+  yesBtn.style.display="none";
+  noBtn.style.display="none";
+  hint.style.display="none";
+
+  result.style.display="block";
+
+  confettiInstance({
+    particleCount:160,
+    spread:140,
+    shapes:["heart"]
+  });
+
+  type();
+};
+
+/* CATWOMAN EASTER EGG */
+let cat=false;
+yayText.onclick=()=>{
+  if(!cat){
+    yayText.textContent="MY CATWOMAN 🖤🐾";
+    cat=true;
+  }
+};
+
+/* CAT CLICK EGG */
+let taps=0;
+catFace.onclick=()=>{
+  if(++taps===5){
+    alert("I really, really like you ❤️");
+  }
+};
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Yashika, will you be my Valentine?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+  --bg1:#ffd6e7;
+  --bg2:#ffeef6;
+  --card:#fff6fa;
+  --yes:#ff3b7a;
+}
+.night{
+  --bg1:#2a1020;
+  --bg2:#120810;
+  --card:#1f1b1e;
+  --yes:#ff6fa3;
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100svh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle,var(--bg2),var(--bg1));
+  font-family:system-ui,sans-serif;
+  overflow:hidden;
+  transition:background .6s ease;
+}
+
+#confettiCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:999;
+}
+
+.card{
+  width:min(520px,92vw);
+  background:var(--card);
+  border-radius:28px;
+  padding:40px 26px;
+  text-align:center;
+  box-shadow:0 25px 70px rgba(0,0,0,.18);
+  position:relative;
+  z-index:2;
+}
+
+.cat-face{
+  font-size:64px;
+  margin-bottom:10px;
+  cursor:pointer;
+  user-select:none;
+}
+
+h1{
+  font-size:28px;
+  margin:10px 0 26px;
+}
+
+.buttons{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  margin-bottom:20px;
+}
+
+button{
+  padding:16px 36px;
+  border-radius:999px;
+  border:none;
+  font-size:18px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.14);
+}
+
+#yesBtn{
+  background:var(--yes);
+  color:white;
+}
+
+#noBtn{
+  position:fixed;
+  background:#e5e7eb;
+  color:#111;
+  z-index:10;
+}
+
+.hint{
+  font-size:13px;
+  opacity:.7;
+}
+
+.result{
+  display:none;
+  margin-top:22px;
+}
+
+.result h2{
+  font-size:30px;
+  margin-bottom:14px;
+}
+
+.specific{
+  margin-bottom:12px;
+}
+
+.typewriter{
+  white-space:pre-line;
+  line-height:1.5;
+}
+</style>
+</head>
+
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="card">
+  <div class="cat-face" id="catFace">😺</div>
+
+  <h1>Yashika, will you be my Valentine? 💘</h1>
+
+  <div class="buttons" id="buttons">
+    <button id="yesBtn">Yes</button>
+  </div>
+
+  <p class="hint" id="hint">“No” is feeling shy today 😈</p>
+
+  <div class="result" id="result">
+    <h2 id="yayText">YAY!!! 🎉💖</h2>
+
+    <p class="specific">
+      I still smile when I think about the way you >.&lt;
+    </p>
+
+    <div class="typewriter" id="loveText"></div>
+
+    <p class="hint">📸 Screenshot this moment</p>
+  </div>
+</div>
+
+<button id="noBtn">No</button>
+
+<script>
+/* 🌙 AUTO NIGHT MODE */
+const hour=new Date().getHours();
+if(hour>=19||hour<=6){
+  document.body.classList.add("night");
+}
+
+/* CONFETTI */
+const confettiInstance=confetti.create(
+  document.getElementById("confettiCanvas"),
+  {resize:true,useWorker:true}
+);
+
+/* TYPEWRITER */
+const message=`i will always be there for you bbg
+thanks for saying yes yayayyaya
+ilysm hehehe 💕`;
+let ti=0;
+function type(){
+  if(ti<message.length){
+    loveText.textContent+=message[ti++];
+    setTimeout(type,40);
+  }
+}
+
+/* INFINITE NO BUTTON (until YES) */
+let accepted=false;
+const noTexts=[
+  "No",
+  "Hey…",
+  "You’re allowed to say yes",
+  "You’re precious, you know",
+  "Okay but I hope you feel how special you are 💗"
+];
+let ni=0;
+
+function teleportNo(){
+  if(accepted) return;
+  const b=noBtn.getBoundingClientRect();
+  const x=Math.random()*(innerWidth-b.width);
+  const y=Math.random()*(innerHeight-b.height);
+  noBtn.style.left=x+"px";
+  noBtn.style.top=y+"px";
+  noBtn.textContent=noTexts[ni++%noTexts.length];
+}
+
+document.addEventListener("mousemove",e=>{
+  if(accepted) return;
+  const b=noBtn.getBoundingClientRect();
+  if(Math.hypot(e.clientX-b.x,e.clientY-b.y)<140){
+    teleportNo();
+  }
+});
+noBtn.addEventListener("mouseenter",teleportNo);
+noBtn.addEventListener("touchstart",teleportNo);
+
+/* YES CLICK */
+yesBtn.onclick=()=>{
+  accepted=true;
+
+  yesBtn.style.display="none";
+  noBtn.style.display="none";
+  hint.style.display="none";
+
+  result.style.display="block";
+
+  confettiInstance({
+    particleCount:160,
+    spread:140,
+    shapes:["heart"]
+  });
+
+  type();
+};
+
+/* CATWOMAN EASTER EGG */
+let cat=false;
+yayText.onclick=()=>{
+  if(!cat){
+    yayText.textContent="MY CATWOMAN 🖤🐾";
+    cat=true;
+  }
+};
+
+/* CAT CLICK EGG */
+let taps=0;
+catFace.onclick=()=>{
+  if(++taps===5){
+    alert("I really, really like you ❤️");
+  }
+};
+</script>
+</body>
+</html>
